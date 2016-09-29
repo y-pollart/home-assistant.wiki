@@ -80,6 +80,6 @@ Let's see an example configuration:
           sensor_class: motion
           off_delay: 5
 
-The first device "window_room1" is a window sensor, using 4 data bits. Its "real" device id is then "226700". Using the "cmd_on" and "cmd_off" given values, the corresponding Lighting4 
+The first device "window_room1" is a window sensor, using 4 data bits. Its "actual" device id is "226700". Using the "cmd_on" and "cmd_off" values, HASS is able to recognize the device and the command when a Lighting4 packet is received, and react properly.
 
 The second device "motion_room1" is a motion sensor, with no data bit in its id. It sends only "on" events, and goes back to sleep after 5 seconds.
