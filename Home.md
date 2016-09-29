@@ -19,16 +19,18 @@ Another problem surfaced: from what I've seen in the code, the "Lighting4" proto
 * The device identifier ("address bits")
 * Optionally, some data ("data bits").
 
-The length of address and data bits are variable. The chip manufacturer documentation says that you can find the following combinations:
+[The PT- 2262 technical specification](http://www.princeton.com.tw/Portals/0/Product/PT2262_5.pdf) says that the length of address and data bits are variable. Devices may for example have the following combination:
 * 12 address bits, 0 bit.
 * 6 address bits, 6 data bits.
 * 8 address bits, 4 data bits.
 
-One problem inherent to that chip is that there is no way to "guess" which configuration a PT-2262 sensor is using, unless having a look at the packets sent by the sensor upon its activation. 
+One problem inherent to that chip is that there is no way to "guess" which configuration a PT-2262 chip is using, unless having a look at the packets sent by the sensor upon its activation. 
 
 Data bits are also set by each sensor manufacturer, some devices even allow the end-user to change their values using jumpers on the PCB. So there is *absolutely no way to know in advance* what data bits values mean.
 
-In Home-Assistant, when the rfxtrx component receives a Lighting4 packet, it does not separate address and data bits. A device id is made of the whole set of address and data bits. Consequently, one Lighting4 device can be identified by several device ids!
+Getting the number of data bits for a device can be done under the RFXmngr utility, by triggering the sensor and having a look at the binary words logged in the console window.
+
+In Home-Assistant, when the rfxtrx component receives a Lighting4 packet, it does not separate address and data bits. A device id is made of the whole set of address and data bits. Consequently, one Lighting4 device is identified by several device ids!
 
 ## The rfxtrx binary sensor component
 After browsing the H.A. source code, I've seen that a component class would better suit my needs than the ones available at the moment: binary sensors.
@@ -38,11 +40,18 @@ Binary sensors have only two states: "on" and "off". Just like most motion senso
 In order to address my problems, I've decided to write a binary sensor component using the rfxtrx platform.
 
 ### About the implementation
-Of course, at the moment, rfxtrx binary sensors work only with Lighting4 protocol devices. The code should be quite easily refactored for other rfxtrx protocols. I've also considered creating a specialized "pt2262" binary sensor platform, but I think it would be difficult to maintain such a specific component.
+Of course, at the moment, rfxtrx binary sensors work only with Lighting4 protocol devices. The code should be quite easily refactored for other rfxtrx-supported protocols and devices. I've also considered creating a specialized "pt2262" binary sensor platform, but I think it would be difficult to maintain such a specific component. I consider my code to be a "usable work in progress".
 
-### Adding new configuration attributes
+### Configuring the devices
 
-Some specific attributes are needed in order to manage the PT-2262 devices:
+#### Automatic add does not work
+
+After knowing all the technical details from above, you can understand why adding those devices automatically in HASS does not make any sense. Adding a PT-2262 based device has to be done manually.
+
+#### New configuration parameters
+
+Some specific configuration parameters are needed in order to manage our PT-2262 devices:
+
 * we need a way to separate address and data bits
 * we need to know how to map the "on" and "off" states to data bit values.
 
@@ -65,7 +74,7 @@ During that period of time, they will not send any other "on" event even if they
 For that kind of sensor, the "off_delay" attribute defines a delay after which the sensor component (in H.A.) will automatically go back to the "off" state.
 
 #### Example
-Let's see an example configuration:
+Let's see an example configuration. 
 
     platform: rfxtrx
     devices:
