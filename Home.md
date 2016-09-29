@@ -91,4 +91,9 @@ Let's see an example configuration.
 
 The first device "window_room1" is a window sensor, using 4 data bits. Its "actual" device id is "226700". Using the "cmd_on" and "cmd_off" values, HASS is able to recognize the device and the command when a Lighting4 packet is received, and react properly.
 
-The second device "motion_room1" is a motion sensor, with no data bit in its id. It sends only "on" events, and goes back to sleep after 5 seconds.
+Combining the actual device id with the "cmd_on" and "cmd_off" values, one can guess that HASS will have the "window_room1" sensor react when the following "device_id" values are transmitted:
+
+  * "22670e": device id "226700" is switched "on"
+  * "226707": device id "226700" is switched "off"
+
+The second device "motion_room1" is a motion sensor, with no data bit in its id. It sends only "on" events, and goes back to sleep after 5 seconds. In that case there is no need for "data_bits", "cmd_on" and "cmd_off".
