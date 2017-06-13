@@ -46,7 +46,7 @@ Of course, at the moment, rfxtrx binary sensors work only with Lighting4 protoco
 
 #### Automatic add does not work
 
-After knowing all the technical details from above, you can understand why adding those devices automatically in HASS does not make any sense. Adding a PT-2262 based device has to be done manually.
+After knowing all the technical details from above, you can understand why adding those devices automatically in HASS is not really useful except for getting the right values for device ids and commands. Adding a PT-2262 based device must be done by hand eventually.
 
 #### New configuration parameters
 
